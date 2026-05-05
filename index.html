@@ -1,0 +1,631 @@
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400;500&family=Noto+Sans+SC:wght@300;400&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+#lj{font-family:'Noto Sans SC',sans-serif;background:#07091a;color:#c8cee8;min-height:640px;position:relative;overflow:hidden;border-radius:16px}
+#sbg{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.scr{position:relative;z-index:1;display:none;flex-direction:column;align-items:center;justify-content:center;min-height:640px;padding:36px 24px;text-align:center}
+.scr.on{display:flex}
+.sf{font-family:'Noto Serif SC',serif}
+.btn{background:transparent;border:1px solid #252d60;color:#505888;font-family:'Noto Serif SC',serif;font-size:13px;letter-spacing:3px;padding:11px 36px;border-radius:40px;cursor:pointer;transition:all .3s}
+.btn:hover{border-color:#4858a8;color:#8090d0;background:rgba(50,70,180,.08)}
+
+/* Welcome */
+.w-badge{font-size:10px;letter-spacing:5px;color:#252d60;margin-bottom:12px}
+.w-title{font-family:'Noto Serif SC',serif;font-size:28px;font-weight:300;color:#dce0ff;letter-spacing:5px;line-height:1.7;margin-bottom:18px}
+.w-poem{font-family:'Noto Serif SC',serif;font-size:12px;color:#2e3668;line-height:2.4;margin-bottom:32px}
+.w-meta{font-size:10px;color:#1e2448;letter-spacing:2px;margin-bottom:28px}
+
+/* Chapter */
+.ch-icon{font-size:32px;margin-bottom:14px}
+.ch-name{font-family:'Noto Serif SC',serif;font-size:19px;color:#b8c0e8;letter-spacing:4px;margin-bottom:10px}
+.ch-desc{font-family:'Noto Serif SC',serif;font-size:12px;color:#2e3870;line-height:2;max-width:270px;margin-bottom:26px}
+
+/* Quiz */
+#qscr{justify-content:flex-start;padding-top:24px;overflow-y:auto;max-height:640px}
+.pbar{width:100%;max-width:520px;height:2px;background:#0e1228;border-radius:2px;margin-bottom:5px}
+.pfill{height:2px;background:linear-gradient(90deg,#243890,#5070d8);border-radius:2px;transition:width .5s}
+.pmeta{display:flex;justify-content:space-between;width:100%;max-width:520px;margin-bottom:20px}
+.pch{font-size:10px;letter-spacing:3px;color:#252d58}
+.pnum{font-size:10px;color:#1e2648}
+.qwrap{width:100%;max-width:520px}
+.qtxt{font-family:'Noto Serif SC',serif;font-size:14px;color:#b8c0e0;line-height:2;margin-bottom:24px;white-space:pre-line}
+.olist{display:flex;flex-direction:column;gap:12px;margin-bottom:24px}
+.ocard{background:rgba(12,16,38,.75);border:1px solid #141830;border-radius:12px;padding:13px 15px;transition:border-color .3s}
+.ocard:hover{border-color:#222a50}
+.olabel{font-family:'Noto Serif SC',serif;font-size:12px;color:#6070a0;line-height:1.8;margin-bottom:9px}
+.srow{display:flex;align-items:center;gap:8px}
+.slbls{display:flex;justify-content:space-between;font-size:9px;color:#222848;margin-bottom:5px}
+input.sr{width:100%;-webkit-appearance:none;height:2px;border-radius:2px;outline:none;cursor:pointer;background:linear-gradient(90deg,#304090 var(--v,10%),#141830 var(--v,10%))}
+input.sr::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:#4858a8;border:2px solid #07091a;box-shadow:0 0 5px rgba(60,80,190,.4)}
+.sval{font-size:10px;color:#303868;min-width:48px;text-align:right;font-family:'Noto Serif SC',serif;white-space:nowrap}
+
+/* Loading */
+#lscr{background:#07091a}
+.lstar{width:50px;height:50px;margin-bottom:20px;animation:spin 3s linear infinite}
+.ltxt{font-family:'Noto Serif SC',serif;font-size:12px;color:#252d60;letter-spacing:3px;animation:pulse 2s ease-in-out infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{0%,100%{opacity:.2}50%{opacity:1}}
+
+/* Result */
+#rscr{justify-content:flex-start;padding:32px 18px;overflow-y:auto;max-height:640px}
+.rv{opacity:0;transform:translateY(16px);transition:all .7s ease}
+.rv.show{opacity:1;transform:translateY(0)}
+.rbadge{font-size:9px;letter-spacing:4px;color:#1a2050;margin-bottom:12px}
+.totem-wrap{width:190px;height:190px;margin:0 auto 18px;position:relative}
+.rname{font-family:'Noto Serif SC',serif;font-size:24px;color:#c8d0f8;letter-spacing:5px;margin-bottom:6px}
+.rtag{font-family:'Noto Serif SC',serif;font-size:11px;color:#383e70;letter-spacing:2px;margin-bottom:8px;line-height:1.9}
+.rcode{font-size:10px;color:#1e2448;letter-spacing:3px;margin-bottom:20px;background:rgba(20,25,55,.5);padding:4px 14px;border-radius:20px;display:inline-block}
+.rsec{width:100%;max-width:480px;margin-bottom:20px;text-align:left}
+.rstitle{font-size:9px;letter-spacing:3px;color:#222a58;margin-bottom:9px;border-bottom:1px solid #0e1228;padding-bottom:6px}
+.ablock{background:rgba(10,14,34,.7);border:1px solid #10152e;border-radius:10px;padding:13px;margin-bottom:8px}
+.albl{font-size:9px;color:#2e3870;letter-spacing:2px;margin-bottom:5px}
+.atxt{font-family:'Noto Serif SC',serif;font-size:12px;color:#5868a0;line-height:2}
+.rgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rcard{background:rgba(10,14,34,.6);border:1px solid #10152e;border-radius:9px;padding:10px;text-align:center}
+.rctype{font-size:9px;letter-spacing:2px;color:#252d60;margin-bottom:3px}
+.rcname{font-family:'Noto Serif SC',serif;font-size:12px;color:#4858a0;letter-spacing:2px}
+.etags{display:flex;flex-wrap:wrap;gap:7px}
+.etag{background:rgba(22,30,72,.3);border:1px solid #141e48;border-radius:20px;padding:5px 12px;font-size:10px;color:#3a4880;letter-spacing:1px}
+.lbox{background:rgba(10,13,32,.8);border:1px solid #141840;border-radius:12px;padding:16px 18px 16px 24px;font-family:'Noto Serif SC',serif;font-size:12px;color:#4858a0;line-height:2.2;position:relative}
+.lbox::before{content:'"';font-size:32px;color:#141830;position:absolute;top:5px;left:12px;font-family:serif;line-height:1}
+.srow2{display:flex;gap:9px;margin-top:6px;justify-content:center;flex-wrap:wrap}
+.bshr{background:rgba(25,40,120,.2);border:1px solid #1a2860;color:#404880;font-size:10px;letter-spacing:2px;padding:8px 20px;border-radius:40px;cursor:pointer;transition:all .3s;font-family:'Noto Serif SC',serif}
+.bshr:hover{background:rgba(40,70,180,.25);color:#7080c8}
+.brty{background:transparent;border:1px solid #10152e;color:#252d50;font-size:10px;letter-spacing:2px;padding:7px 20px;border-radius:40px;cursor:pointer;font-family:'Noto Serif SC',serif;margin-top:8px}
+.brty:hover{color:#4858a0;border-color:#20285a}
+
+/* dim bar */
+.dimbar-wrap{margin-bottom:4px}
+.dimbar-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.dimleft{font-size:10px;color:#2a3470;width:56px;text-align:right}
+.dimright{font-size:10px;color:#2a3470;width:56px}
+.dimtrack{flex:1;margin:0 8px;height:3px;background:#0e1228;border-radius:2px;position:relative;overflow:visible}
+.dimfill{height:3px;border-radius:2px;position:absolute;top:0;transition:width .8s ease,left .8s ease}
+.dimtick{position:absolute;top:-4px;width:2px;height:11px;background:#1a2050;border-radius:1px;left:50%;transform:translateX(-50%)}
+</style>
+
+<div id="lj">
+<canvas id="sbg"></canvas>
+
+<!-- Welcome -->
+<div class="scr on" id="wscr">
+  <div class="w-badge sf">灵 境 图 谱</div>
+  <div class="w-title">你是哪一颗<br>还未命名的星</div>
+  <div class="w-poem">
+    有些人，是住在深海的河<br>
+    有些人，是某个傍晚窗台上的光<br>
+    有些人，是候鸟，是晨雾，是熔岩心<br>
+    而你，也许是某种还没有名字的存在
+  </div>
+  <div class="w-meta">28题 · 约12分钟 · 每题多维滑动作答 · 16种星象结果</div>
+  <button class="btn" onclick="go()">开始探索 →</button>
+</div>
+
+<!-- Chapter -->
+<div class="scr" id="cscr">
+  <div class="ch-icon" id="ci"></div>
+  <div class="ch-name sf" id="cn"></div>
+  <div class="ch-desc sf" id="cd"></div>
+  <button class="btn" onclick="startCh()">轻轻走进 →</button>
+</div>
+
+<!-- Quiz -->
+<div class="scr" id="qscr">
+  <div class="pbar"><div class="pfill" id="pf"></div></div>
+  <div class="pmeta"><span class="pch sf" id="pch"></span><span class="pnum" id="pnum"></span></div>
+  <div class="qwrap">
+    <div class="qtxt sf" id="qt"></div>
+    <div class="olist" id="ol"></div>
+    <button class="btn" onclick="nextQ()">继续 →</button>
+  </div>
+</div>
+
+<!-- Loading -->
+<div class="scr" id="lscr">
+  <svg class="lstar" viewBox="0 0 60 60"><polygon points="30,2 36,22 58,22 41,35 47,56 30,43 13,56 19,35 2,22 24,22" fill="none" stroke="#1a2460" stroke-width="1.5"/></svg>
+  <div class="ltxt sf" id="lmsg">星图正在浮现……</div>
+</div>
+
+<!-- Result -->
+<div class="scr" id="rscr">
+  <div class="rv" id="rv1">
+    <div class="rbadge sf">你的星象图腾</div>
+    <div class="totem-wrap"><canvas id="tc" width="190" height="190"></canvas></div>
+    <div class="rname sf" id="rn"></div>
+    <div class="rtag sf" id="rt"></div>
+    <div class="rcode sf" id="rc"></div>
+  </div>
+  <div class="rsec rv" id="rv2" style="transition-delay:.2s">
+    <div class="rstitle">四维人格坐标</div>
+    <div class="dimbar-wrap" id="dbars"></div>
+  </div>
+  <div class="rsec rv" id="rv3" style="transition-delay:.45s">
+    <div class="rstitle">内心流动方式</div>
+    <div class="ablock"><div class="albl">情绪运行</div><div class="atxt sf" id="re"></div></div>
+    <div class="ablock"><div class="albl">边界感知</div><div class="atxt sf" id="rb"></div></div>
+    <div class="ablock"><div class="albl">内驱特质</div><div class="atxt sf" id="rd"></div></div>
+  </div>
+  <div class="rsec rv" id="rv4" style="transition-delay:.65s">
+    <div class="rstitle">星象关系</div>
+    <div class="rgrid" id="rrels"></div>
+  </div>
+  <div class="rsec rv" id="rv5" style="transition-delay:.85s">
+    <div class="rstitle">适合你的场域</div>
+    <div class="etags" id="renvs"></div>
+  </div>
+  <div class="rsec rv" id="rv6" style="transition-delay:1.05s">
+    <div class="rstitle">写给你的话</div>
+    <div class="lbox sf" id="rl"></div>
+  </div>
+  <div class="rv" id="rv7" style="transition-delay:1.25s;margin-top:18px">
+    <div class="srow2">
+      <button class="bshr" onclick="sendPrompt('我完成了灵境图谱测试，人格代码是'+curR.code+'，星象是「'+curR.name+'」，请深度解读这种人格的隐藏特质与成长方向')">深度解读 ↗</button>
+      <button class="bshr" onclick="sendPrompt('帮我生成一段适合发朋友圈的测试结果分享文案，灵境图谱星象：「'+curR.name+'」，标语：'+curR.tag)">生成分享文案 ↗</button>
+    </div>
+    <div><button class="brty" onclick="go()">重新探索</button></div>
+  </div>
+</div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════
+// 4 DIMENSIONS → 16 TYPES
+// E/I : 对外表达 vs 内敛感知  (score>0 = E)
+// N/S : 直觉感知 vs 具象细节  (score>0 = N)
+// F/T : 情感优先 vs 思维优先  (score>0 = F)
+// P/J : 流动开放 vs 秩序稳定  (score>0 = P)
+// ══════════════════════════════════════════════
+
+const TYPES = {
+'ENFP':{name:'织梦星',tag:'你把世界当成一首还没写完的诗',code:'ENFP · 织梦星',
+  color:'#7060c0',c2:'#a090e0',
+  emo:'你的情绪如烟火，来得绚烂，散得也快。你会为一件小事感动很久，也会因一句话沉默整夜。',
+  bnd:'边界对你来说是一件还在练习的事。你容易被别人的情绪渗透，却常常忘记问自己真正的感受。',
+  drv:'被"创造意义"所驱动。不只是做事，而是要在每件事里放入只有你才懂的隐喻。',
+  rels:[{t:'共鸣',n:'晨雾星'},{t:'互补',n:'深海河'},{t:'相遇',n:'熔岩心'},{t:'相警',n:'暗礁星'}],
+  envs:['旧书堆的角落','有故事的老街','安静的创作空间','一个人看展的下午'],
+  letter:'你不是想太多，你只是看见了别人没看见的线。把这些线编起来，就是你给世界的礼物。'},
+'ENFJ':{name:'引潮者',tag:'你是让别人感到被看见的那道光',code:'ENFJ · 引潮者',
+  color:'#c06030',c2:'#e09060',
+  emo:'你的情绪高度共情，容易被他人的悲喜牵引，有时分不清哪些感受是自己的。',
+  bnd:'你的边界柔软，甚至常常在不知不觉中消融。你太懂得体谅别人，有时忘记了保护自己。',
+  drv:'被"让世界因你而暖一点"所驱动。你需要感到自己对他人是有意义的。',
+  rels:[{t:'共鸣',n:'织梦星'},{t:'互补',n:'暗星'},{t:'相遇',n:'候鸟'},{t:'相警',n:'熔岩心'}],
+  envs:['有温度的咖啡馆','需要你的场合','深夜的长谈','有人需要倾听的地方'],
+  letter:'你给了很多人光，别忘了也允许自己偶尔坐在黑暗里，什么都不用做。'},
+'ENTP':{name:'裂缝星',tag:'你在所有已知的边缘，找到新的入口',code:'ENTP · 裂缝星',
+  color:'#305080',c2:'#5080b0',
+  emo:'你的情绪是跳跃的，像闪电——强烈、短暂、换得快。你不太习惯在一种感受里停留太久。',
+  bnd:'你的边界是概念性的：你知道它在哪，但常常主动打破它，因为好奇比安全更吸引你。',
+  drv:'被"发现矛盾并拆解它"所驱动。你天生对既定答案感到怀疑。',
+  rels:[{t:'共鸣',n:'暗礁星'},{t:'互补',n:'晨雾星'},{t:'相遇',n:'织梦星'},{t:'相警',n:'引潮者'}],
+  envs:['思维碰撞的讨论场','陌生领域的入口','深夜的独自辩论','任何还没有答案的地方'],
+  letter:'你不是故意唱反调，你只是需要把每一面都翻过来看看。这是天赋，不是毛病。'},
+'ENTJ':{name:'北极星',tag:'你站在那里，别人就知道方向在哪',code:'ENTJ · 北极星',
+  color:'#204060',c2:'#4070a0',
+  emo:'你的情绪是内置的导航仪——它存在，但不轻易影响你的航向。你善于在感受与行动之间找到平衡。',
+  bnd:'你的边界清晰、坚定，甚至有时让人感到距离。但你知道，这是你保持稳定的方式。',
+  drv:'被"把混乱变成秩序"所驱动。你看到系统，看到路径，然后走过去。',
+  rels:[{t:'共鸣',n:'熔岩心'},{t:'互补',n:'织梦星'},{t:'相遇',n:'晨雾星'},{t:'相警',n:'候鸟'}],
+  envs:['有明确目标的旅行','需要决策的时刻','安静的战略规划','任何需要掌舵的地方'],
+  letter:'你不需要被所有人理解，你只需要知道自己在往哪里走。那已经足够了。'},
+'INFP':{name:'深海河',tag:'你是一条住在深海的河，安静而有力',code:'INFP · 深海河',
+  color:'#1a3060',c2:'#4070b0',
+  emo:'你的情绪如同深海潮汐，表面平静，内里波涛。你很少即时表达，但每一个感受都会在内心认真地活一遍。',
+  bnd:'你的边界不是墙，是一片雾。别人很难精准判断你的界限，而你自己，也常在"要不要说"之间反复。',
+  drv:'被内在某种"必须弄清楚"所驱动。不是野心，是一种安静的执拗——不明白就睡不着。',
+  rels:[{t:'共鸣',n:'晨雾星'},{t:'互补',n:'熔岩心'},{t:'相遇',n:'织梦星'},{t:'相警',n:'候鸟'}],
+  envs:['深夜的书桌','雨天的咖啡馆','安静的美术馆','一个人的散步'],
+  letter:'你不需要发光才算存在。有些星，亮度低，引力大——整个星系的轨迹，悄悄被你牵引着。'},
+'INFJ':{name:'暗 星',tag:'你是自己宇宙里最深处的引力',code:'INFJ · 暗星',
+  color:'#2a1850',c2:'#6050a0',
+  emo:'你的共情深入骨髓，常常在感受别人之前先感受到了。这是天赋，也是你疲惫的来源。',
+  bnd:'你有清晰的内在边界，但对外很少言明。你宁愿悄悄后退，也不愿正面冲突。',
+  drv:'被"寻找深层意义"所驱动。表面的答案从来不够，你需要挖到底层。',
+  rels:[{t:'共鸣',n:'深海河'},{t:'互补',n:'裂缝星'},{t:'相遇',n:'织梦星'},{t:'相警',n:'北极星'}],
+  envs:['安静的角落','需要洞察的场合','一对一的深度谈话','黎明前的独处时光'],
+  letter:'你感受到的，比你说出来的，多得多。那些没说出口的，也是真实存在过的。'},
+'INTP':{name:'孤光星',tag:'你在遥远的地方发光，不为被看见',code:'INTP · 孤光星',
+  color:'#183050',c2:'#3060a0',
+  emo:'你的情绪经常被大脑分析覆盖。你会思考"为什么感到这样"，而不只是感受它。',
+  bnd:'你的边界是无形的高墙。你不拒绝别人，但很少真正开门。',
+  drv:'被"把系统想透彻"所驱动。你的乐趣在于理解本身，而不是运用它。',
+  rels:[{t:'共鸣',n:'暗星'},{t:'互补',n:'引潮者'},{t:'相遇',n:'深海河'},{t:'相警',n:'织梦星'}],
+  envs:['独处的研究时光','复杂问题面前','图书馆的某个角落','任何不需要表演的地方'],
+  letter:'你不是冷漠，你只是在另一个频率上运行。那个频率，有时比人群更真实。'},
+'INTJ':{name:'熔岩心',tag:'你用温度定义存在，用燃烧证明真实',code:'INTJ · 熔岩心',
+  color:'#301008',c2:'#a04020',
+  emo:'你的情绪来得猛烈，但你学会了隔热。外表冷静，内里是一种持续燃烧的低温岩浆。',
+  bnd:'你的边界清晰，甚至有时过于清晰。你知道什么是不可触碰的，并且会守护它。',
+  drv:'被"把一件事做到极致"所驱动。不愿意做表面文章，宁愿少做，也要做得真实。',
+  rels:[{t:'共鸣',n:'北极星'},{t:'互补',n:'晨雾星'},{t:'相遇',n:'暗星'},{t:'相警',n:'织梦星'}],
+  envs:['安静的工作室','一个人的厨房','深夜的创作','有明确目标的旅行'],
+  letter:'你不是易怒，你只是认真。那些燃烧的地方，是你真正在乎的事物的地图。'},
+'ESFP':{name:'流萤',tag:'你经过的地方，夜晚都会亮一下',code:'ESFP · 流萤',
+  color:'#604010',c2:'#d08030',
+  emo:'你的情绪流动而鲜活，能被当下击中，也能迅速重启。你活在此刻，比任何人都彻底。',
+  bnd:'你的边界是弹性的，随关系和情境变化。你不太计较，但偶尔会因此受伤。',
+  drv:'被"活着就要有感觉"所驱动。你需要感受，需要存在感，需要真实发生的一切。',
+  rels:[{t:'共鸣',n:'候鸟'},{t:'互补',n:'暗星'},{t:'相遇',n:'引潮者'},{t:'相警',n:'孤光星'}],
+  envs:['人群中的某个瞬间','陌生城市的夜晚','即兴发生的事','任何有温度的相遇'],
+  letter:'你不是肤浅，你只是选择了活在表面之上，那里有光，有风，有最真实的此刻。'},
+'ESFJ':{name:'暖岸',tag:'你是别人漂泊后，想回来的地方',code:'ESFJ · 暖岸',
+  color:'#3a2010',c2:'#906040',
+  emo:'你的情绪与他人高度连结。别人快乐你就松了口气，别人难过你先心疼，有时忘记照顾自己。',
+  bnd:'你的边界常被善意侵蚀。你太难拒绝了，不是因为软弱，是因为你真的在乎。',
+  drv:'被"让身边的人好好的"所驱动。你的满足感来自于别人的稳定与温暖。',
+  rels:[{t:'共鸣',n:'引潮者'},{t:'互补',n:'熔岩心'},{t:'相遇',n:'流萤'},{t:'相警',n:'孤光星'}],
+  envs:['熟悉的厨房','有人需要你的场合','节日与聚会','任何可以被需要的地方'],
+  letter:'你给了太多人安全感，记得偶尔也为自己留一份。你值得被照顾，不只是照顾别人。'},
+'ESTP':{name:'闪石',tag:'你比任何人都先感受到，然后先行动',code:'ESTP · 闪石',
+  color:'#2a2010',c2:'#806030',
+  emo:'你的情绪快速而直接，来了就来了，过了就过了。你不擅长反刍，这是你的轻盈。',
+  bnd:'你的边界实用而灵活。你不介意被靠近，但谁动了你真正重视的东西，你会知道。',
+  drv:'被"解决眼前的问题"所驱动。你不需要宏大叙事，行动本身就是意义。',
+  rels:[{t:'共鸣',n:'流萤'},{t:'互补',n:'深海河'},{t:'相遇',n:'裂缝星'},{t:'相警',n:'暗星'}],
+  envs:['需要快速反应的现场','任何有挑战的地方','陌生而有趣的环境','行动中的状态'],
+  letter:'你不是冲动，你只是相信此刻比计划更真实。那种直觉，常常是对的。'},
+'ESTJ':{name:'灯塔',tag:'你不动，但所有迷路的人都找得到你',code:'ESTJ · 灯塔',
+  color:'#202818',c2:'#507040',
+  emo:'你的情绪稳定，像地基一样可靠。你不容易被波动，但也因此有时让人感到难以靠近。',
+  bnd:'你的边界是规则型的——有清晰的标准，知道什么可以，什么不行。',
+  drv:'被"把事情做对、做稳"所驱动。你需要秩序，秩序给你安全感，也给别人安全感。',
+  rels:[{t:'共鸣',n:'北极星'},{t:'互补',n:'织梦星'},{t:'相遇',n:'暖岸'},{t:'相警',n:'裂缝星'}],
+  envs:['有结构的工作场合','需要稳定的时刻','熟悉且可靠的环境','任何需要主心骨的地方'],
+  letter:'你不是古板，你只是知道什么是真正重要的。那种笃定，是很多人一生在寻找的东西。'},
+'ISFP':{name:'晨雾星',tag:'你是黎明前那段还没被命名的光',code:'ISFP · 晨雾星',
+  color:'#103028',c2:'#408070',
+  emo:'你的情绪轻盈而绵延，像晨雾一样弥漫在空气里，你自己有时都说不清它从哪来、往哪去。',
+  bnd:'你的边界柔软、有弹性。你允许别人靠近，但内心有一个地方，始终留给自己。',
+  drv:'被"想象某种更好的可能"所驱动。不是不满足，是天生对未知怀有温柔的期待。',
+  rels:[{t:'共鸣',n:'深海河'},{t:'互补',n:'熔岩心'},{t:'相遇',n:'流萤'},{t:'相警',n:'灯塔'}],
+  envs:['清晨的窗边','植物繁茂的角落','轻音乐的下午','没有目的的散步'],
+  letter:'你不是迷失，你只是还没到达。晨雾不是遮蔽——它是天空在练习怎么变蓝。'},
+'ISFJ':{name:'守夜人',tag:'你用安静守护着你在乎的一切',code:'ISFJ · 守夜人',
+  color:'#182030',c2:'#406080',
+  emo:'你的情绪是内敛的守护型。你感受到很多，但不轻易说出来，因为你更习惯用行动表达。',
+  bnd:'你的边界是温柔的盾牌。你保护别人多于保护自己，有时被人忽视了你的付出。',
+  drv:'被"守护稳定与安全"所驱动。你不需要聚光灯，你只需要知道你在乎的人都好。',
+  rels:[{t:'共鸣',n:'暖岸'},{t:'互补',n:'裂缝星'},{t:'相遇',n:'晨雾星'},{t:'相警',n:'闪石'}],
+  envs:['熟悉的房间','安静的傍晚','有人需要陪伴的时候','任何可以默默付出的地方'],
+  letter:'你做了很多，没人知道。但有些人，因为你在，睡得更安稳。这已经是很大的事了。'},
+'ISTP':{name:'暗礁星',tag:'你沉在水下，但所有的船都绕着你走',code:'ISTP · 暗礁星',
+  color:'#101820',c2:'#304860',
+  emo:'你的情绪是功能性的——你感受它，然后处理它，然后继续前进。不喜欢被情绪绑住。',
+  bnd:'你的边界是沉默型的。你不宣告，但越过了你就会知道。',
+  drv:'被"弄清楚它是怎么运作的"所驱动。你对机制、结构、原理有天然的好奇。',
+  rels:[{t:'共鸣',n:'孤光星'},{t:'互补',n:'引潮者'},{t:'相遇',n:'闪石'},{t:'相警',n:'暖岸'}],
+  envs:['需要动手解决的事','安静的独处时光','任何有技术含量的挑战','不需要解释的相处'],
+  letter:'你不是不在乎，你只是用另一种语言在乎。那种语言，有时比言语更重。'},
+'ISTJ':{name:'候 鸟',tag:'你总知道什么时候该飞，什么时候该落',code:'ISTJ · 候鸟',
+  color:'#0a1a10',c2:'#40a060',
+  emo:'你的情绪有很强的适应性——你善于在不同环境中调节自己的状态，但有时会忘记问自己真正的感受。',
+  bnd:'你的边界跟随关系和场合调整。这是智慧，也偶尔让你感到疲惫。',
+  drv:'被"流动与变化"所驱动。停滞对你来说比失败更难受，你需要感到自己在移动。',
+  rels:[{t:'共鸣',n:'晨雾星'},{t:'互补',n:'暗星'},{t:'相遇',n:'熔岩心'},{t:'相警',n:'织梦星'}],
+  envs:['陌生的城市','流动的工作空间','有窗的交通工具','季节交替的时刻'],
+  letter:'你不是不忠诚，你只是需要天空。候鸟不是因为逃离才飞，是因为知道春天在哪里。'},
+};
+
+// Dims: E/I, N/S, F/T, P/J
+// score > 0 → first letter; score < 0 → second letter
+const CHAPTERS=[
+  {name:'关于孤独',icon:'🌑',desc:'当四周安静下来，你内心升起的是什么？'},
+  {name:'关于关系',icon:'🌊',desc:'有些人靠近，有些人离开——你是岸，还是潮？'},
+  {name:'关于自我',icon:'🌿',desc:'镜子里，你最常看见的是谁？'},
+  {name:'关于行动',icon:'🔥',desc:'当世界向你发出召唤，你如何回应？'},
+  {name:'关于感知',icon:'✨',desc:'你用哪种感官，最深地触碰这个世界？'},
+];
+
+// opts: each has dim (EI/NS/FT/PJ) and dir (+1 or -1 toward first letter)
+const QS=[
+{ch:0,text:'一个人走在夜里，路灯把影子拉得很长。\n此刻你的内心，更接近……',opts:[
+  {l:'一种辽阔，世界暂时只属于自己',lo:'偶尔如此',hi:'正是这样',dim:'EI',dir:-1},
+  {l:'想给谁发条消息，打破这个安静',lo:'几乎不会',hi:'忍不住',dim:'EI',dir:1},
+  {l:'开始整理今天发生的事，默默复盘',lo:'不太会',hi:'停不下来',dim:'NS',dir:-1},
+  {l:'被某种说不清的情绪击中，想把它记下来',lo:'很少',hi:'总是如此',dim:'FT',dir:1},
+]},
+{ch:0,text:'雨天的下午，你一个人在家，什么都不必做。\n你通常……',opts:[
+  {l:'享受这种悄然，感到被充电',lo:'很难做到',hi:'简直是福气',dim:'EI',dir:-1},
+  {l:'开始找事做，空着反而不自在',lo:'不太会',hi:'就是这样',dim:'PJ',dir:-1},
+  {l:'想找人说话，哪怕随便聊聊',lo:'不太需要',hi:'会的',dim:'EI',dir:1},
+  {l:'打开一本书或播客，让思绪漫游',lo:'偶尔',hi:'习惯如此',dim:'NS',dir:1},
+]},
+{ch:0,text:'一段关系突然安静，对方不再回消息。\n你内心升起的，更多是……',opts:[
+  {l:'焦虑，反复翻看已发出的消息',lo:'几乎不会',hi:'非常像我',dim:'FT',dir:1},
+  {l:'给彼此留空间，也许只是都很忙',lo:'说服不了自己',hi:'真的这样想',dim:'EI',dir:-1},
+  {l:'开始复盘自己是否说错了什么',lo:'不会这样',hi:'总是如此',dim:'FT',dir:1},
+  {l:'拆解原因，分析可能性，找到解释',lo:'不太会',hi:'自然而然',dim:'NS',dir:1},
+]},
+{ch:0,text:'深夜，你突然想起一个很久没联系的人。\n你……',opts:[
+  {l:'发一条消息，哪怕没有下文',lo:'不太会',hi:'会的',dim:'EI',dir:1},
+  {l:'把这份想念放在心里，不打扰',lo:'做不到',hi:'习惯如此',dim:'EI',dir:-1},
+  {l:'打开对话框又关掉，纠结很久',lo:'很少',hi:'经常',dim:'FT',dir:1},
+  {l:'想象那个人现在的生活，自己编了个故事',lo:'不会',hi:'总是这样',dim:'NS',dir:1},
+]},
+{ch:0,text:'你觉得自己的孤独，更多来自……',opts:[
+  {l:'很难被人真正理解，说了也没用',lo:'偶尔这样想',hi:'深有同感',dim:'EI',dir:-1},
+  {l:'太在意某些人，而他们不在意你',lo:'不太是',hi:'确实如此',dim:'FT',dir:1},
+  {l:'自己要求太高，难以满足',lo:'不太像我',hi:'就是我',dim:'NS',dir:1},
+  {l:'缺少一种"被真实看见"的感觉',lo:'偶尔',hi:'一直如此',dim:'FT',dir:1},
+]},
+// ── 关系 ──
+{ch:1,text:'朋友说"最近有点不想说话"。\n你的第一反应是……',opts:[
+  {l:'立刻关心，追问是否需要帮助',lo:'不太会',hi:'一定会',dim:'FT',dir:1},
+  {l:'说"没事，随时找我"，然后安静等他',lo:'很少',hi:'基本如此',dim:'EI',dir:-1},
+  {l:'分析他可能遇到了什么情况',lo:'不会',hi:'自然而然',dim:'NS',dir:1},
+  {l:'给他发一个小表情，告诉他你在',lo:'不太会',hi:'就是这样',dim:'FT',dir:1},
+]},
+{ch:1,text:'有人说了让你不舒服的话。\n你通常……',opts:[
+  {l:'当下温和但清晰地说出来',lo:'很难做到',hi:'习惯如此',dim:'EI',dir:1},
+  {l:'沉默地消化，过后慢慢淡忘',lo:'不会',hi:'总是这样',dim:'EI',dir:-1},
+  {l:'事后在脑子里反复回放那句话',lo:'不太会',hi:'停不下来',dim:'FT',dir:1},
+  {l:'梳理对方为什么这样说，找到逻辑',lo:'不会',hi:'会这样',dim:'NS',dir:1},
+]},
+{ch:1,text:'你更容易在哪种场合感到真正被滋养？',opts:[
+  {l:'和一两个人深夜长谈',lo:'不需要',hi:'最需要的',dim:'EI',dir:-1},
+  {l:'热闹聚会，多线交流，充满能量',lo:'不太享受',hi:'很喜欢',dim:'EI',dir:1},
+  {l:'安静地并排做各自的事，不必说话',lo:'太无聊了',hi:'这样最好',dim:'EI',dir:-1},
+  {l:'和陌生人聊一场意外深入的对话',lo:'会不舒服',hi:'特别享受',dim:'EI',dir:1},
+]},
+{ch:1,text:'维持一段关系，最消耗你的是……',opts:[
+  {l:'不断迁就对方的节奏与需求',lo:'偶尔',hi:'非常耗能',dim:'PJ',dir:1},
+  {l:'担心自己做得不够好',lo:'不太会',hi:'一直如此',dim:'FT',dir:1},
+  {l:'需要表现出自己不真实的一面',lo:'偶尔',hi:'很消耗',dim:'EI',dir:-1},
+  {l:'无法预测对方的反应，感到不安',lo:'不太在意',hi:'很在意',dim:'FT',dir:1},
+]},
+{ch:1,text:'当有人隐约需要帮助，你……',opts:[
+  {l:'提前感知，主动靠近',lo:'很少',hi:'总是这样',dim:'FT',dir:1},
+  {l:'等对方开口再出手，不想越界',lo:'不太会',hi:'就是这样',dim:'EI',dir:-1},
+  {l:'给出建议和方案，帮他分析',lo:'不太会',hi:'自然而然',dim:'NS',dir:1},
+  {l:'只是陪在旁边，不一定说什么',lo:'不够用',hi:'足够了',dim:'FT',dir:1},
+]},
+// ── 自我 ──
+{ch:2,text:'"做自己"这件事，对你来说……',opts:[
+  {l:'需要勇气，有时真的很难',lo:'不太是',hi:'深有同感',dim:'EI',dir:-1},
+  {l:'是默认状态，几乎不费力',lo:'做不到',hi:'就是这样',dim:'EI',dir:1},
+  {l:'需要先弄清楚"自己"到底是谁',lo:'跳过这步',hi:'绕不开',dim:'NS',dir:1},
+  {l:'是一种持续的练习，不是状态',lo:'不太认同',hi:'就是我',dim:'PJ',dir:1},
+]},
+{ch:2,text:'当你做出一个决定，你更相信……',opts:[
+  {l:'直觉和感受，不需要解释',lo:'很少',hi:'常常如此',dim:'FT',dir:1},
+  {l:'逻辑和分析，想清楚再说',lo:'不太会',hi:'总是这样',dim:'NS',dir:1},
+  {l:'过去的经验，有先例就安心',lo:'不太参考',hi:'很依赖',dim:'PJ',dir:-1},
+  {l:'先试试再说，走了才知道',lo:'不太敢',hi:'就是我',dim:'PJ',dir:1},
+]},
+{ch:2,text:'别人对你的评价和你对自己的认知不同。\n你……',opts:[
+  {l:'容易被影响，开始怀疑自己',lo:'不太会',hi:'非常像我',dim:'FT',dir:1},
+  {l:'会听，但最终还是相信自己的判断',lo:'做不到',hi:'总是如此',dim:'EI',dir:-1},
+  {l:'想弄清楚对方为什么这样认为',lo:'不太会',hi:'一定会',dim:'NS',dir:1},
+  {l:'感到有趣，把它当作一面镜子',lo:'不会这样',hi:'就是我',dim:'NS',dir:1},
+]},
+{ch:2,text:'你真正放松下来的时刻，通常是……',opts:[
+  {l:'一个人，安静，没有期待',lo:'不太需要',hi:'最放松',dim:'EI',dir:-1},
+  {l:'和信任的人在一起，不用表演',lo:'不太是',hi:'确实如此',dim:'FT',dir:1},
+  {l:'全神贯注做一件喜欢的事',lo:'很难进入',hi:'是的',dim:'NS',dir:1},
+  {l:'没有计划，随时可以改变方向',lo:'会不安',hi:'非常放松',dim:'PJ',dir:1},
+]},
+// ── 行动 ──
+{ch:3,text:'面对一件还没准备好的事，你会……',opts:[
+  {l:'先迈出去，路上再调整',lo:'不太敢',hi:'就是这样',dim:'PJ',dir:1},
+  {l:'等到万全再出发',lo:'等不了',hi:'不动不安心',dim:'PJ',dir:-1},
+  {l:'研究它，找到最优路径再行动',lo:'不太会',hi:'自然而然',dim:'NS',dir:1},
+  {l:'问问周围的人怎么看',lo:'不太会',hi:'一定问',dim:'FT',dir:1},
+]},
+{ch:3,text:'当你真的在乎一件事，你的状态是……',opts:[
+  {l:'反复焦虑，脑子停不下来',lo:'不太会',hi:'非常像我',dim:'FT',dir:1},
+  {l:'安静专注，进入某种心流',lo:'很难进入',hi:'就是我',dim:'EI',dir:-1},
+  {l:'开始构建一个完整的系统或计划',lo:'不会',hi:'自然如此',dim:'NS',dir:1},
+  {l:'开始行动，边做边想',lo:'需要先想清',hi:'就是这样',dim:'PJ',dir:1},
+]},
+{ch:3,text:'你的行动力，更多来自……',opts:[
+  {l:'内心某种燃烧的必要感',lo:'不太是',hi:'就是这样',dim:'EI',dir:-1},
+  {l:'外部压力与截止日期',lo:'很少',hi:'非常依赖',dim:'PJ',dir:-1},
+  {l:'对某个可能性的强烈好奇',lo:'不太会',hi:'常常如此',dim:'NS',dir:1},
+  {l:'不想让在乎的人失望',lo:'不太是',hi:'驱动力很强',dim:'FT',dir:1},
+]},
+{ch:3,text:'放弃一件坚持了很久的事，你……',opts:[
+  {l:'很难，需要挣扎很长时间',lo:'能放下',hi:'放不下',dim:'FT',dir:1},
+  {l:'会接受，及时止损',lo:'做不到',hi:'能做到',dim:'NS',dir:1},
+  {l:'会先搞清楚是否还有可能，再做决定',lo:'不会',hi:'一定会',dim:'NS',dir:1},
+  {l:'看是否符合更长远的计划',lo:'不会这样',hi:'就是这样',dim:'PJ',dir:-1},
+]},
+// ── 感知 ──
+{ch:4,text:'走在一条陌生的街道，你最先注意到……',opts:[
+  {l:'光影与气味，感官先行',lo:'不太会',hi:'一定是这个',dim:'NS',dir:1},
+  {l:'路标与方向，理性导航',lo:'很少',hi:'总是这样',dim:'NS',dir:-1},
+  {l:'街上的人，猜测他们的故事',lo:'不太会',hi:'停不下来',dim:'FT',dir:1},
+  {l:'某个细节，它触发了某种记忆',lo:'不太会',hi:'常常如此',dim:'NS',dir:1},
+]},
+{ch:4,text:'一首歌让你哭了，你觉得是因为……',opts:[
+  {l:'某种说不清的情绪共鸣',lo:'不太是',hi:'就是这样',dim:'FT',dir:1},
+  {l:'歌词说中了某件具体的事',lo:'不太是',hi:'确实如此',dim:'NS',dir:-1},
+  {l:'那个旋律触碰了某个你没预料到的地方',lo:'很少',hi:'常常这样',dim:'FT',dir:1},
+  {l:'你分析不了，只是哭了',lo:'一定能分析',hi:'就是哭了',dim:'FT',dir:1},
+]},
+{ch:4,text:'你认为自己对这个世界的好奇，是……',opts:[
+  {l:'漫溢的，什么都想探一探',lo:'不太是',hi:'就是我',dim:'NS',dir:1},
+  {l:'有边界的，集中在某几个领域',lo:'不太是',hi:'就是我',dim:'NS',dir:-1},
+  {l:'对人心最感兴趣',lo:'不太是',hi:'确实如此',dim:'FT',dir:1},
+  {l:'对规律和系统最感兴趣',lo:'不太是',hi:'确实如此',dim:'NS',dir:1},
+]},
+{ch:4,text:'当直觉和现实相悖，你……',opts:[
+  {l:'信直觉，哪怕没有证据',lo:'不太会',hi:'总是如此',dim:'NS',dir:1},
+  {l:'信现实，调整判断',lo:'很难',hi:'就是这样',dim:'NS',dir:-1},
+  {l:'两者都留着，等待更多信息',lo:'不太会',hi:'习惯如此',dim:'PJ',dir:1},
+  {l:'去验证直觉，找到证明它的方式',lo:'不会',hi:'一定会',dim:'NS',dir:1},
+]},
+{ch:4,text:'看到天空的颜色突然变了，你……',opts:[
+  {l:'站在那里，心里涌出什么',lo:'很少',hi:'总是这样',dim:'FT',dir:1},
+  {l:'拍下来，觉得挺好看',lo:'不太会',hi:'就是这样',dim:'EI',dir:1},
+  {l:'开始想这是哪种光线折射原理',lo:'不会',hi:'自然而然',dim:'NS',dir:1},
+  {l:'想到某个人，某件事，某段记忆',lo:'很少',hi:'常常如此',dim:'FT',dir:1},
+]},
+];
+
+// ── State ──────────────────────────────────────
+let curCh=-1, curQi=0, ans={}, curR=null;
+const DIM_INIT={EI:0,NS:0,FT:0,PJ:0};
+let scores={...DIM_INIT};
+const SL=['完全不像我','有点不像','说不准','有点像我','完全像我'];
+
+function show(id){document.querySelectorAll('.scr').forEach(s=>s.classList.remove('on'));document.getElementById(id).classList.add('on')}
+
+// Stars
+function initStars(){
+  const c=document.getElementById('sbg'),ctx=c.getContext('2d');
+  const app=document.getElementById('lj');
+  c.width=app.offsetWidth||680;c.height=Math.max(app.offsetHeight,640);
+  const stars=Array.from({length:130},()=>({x:Math.random()*c.width,y:Math.random()*c.height,r:Math.random()*1.1+0.2,o:Math.random()*.4+.05,spd:Math.random()*.3+.1}));
+  function draw(){ctx.clearRect(0,0,c.width,c.height);stars.forEach(s=>{s.o+=Math.sin(Date.now()*.001*s.spd)*.004;s.o=Math.max(.02,Math.min(.5,s.o));ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fillStyle=`rgba(180,190,255,${s.o})`;ctx.fill()});requestAnimationFrame(draw)}
+  draw();
+}
+
+function go(){curCh=-1;curQi=0;ans={};scores={EI:0,NS:0,FT:0,PJ:0};showNextCh()}
+function showNextCh(){curCh++;if(curCh>=CHAPTERS.length){showLoading();return}const ch=CHAPTERS[curCh];document.getElementById('ci').textContent=ch.icon;document.getElementById('cn').textContent=ch.name;document.getElementById('cd').textContent=ch.desc;show('cscr')}
+function startCh(){const fi=QS.findIndex(q=>q.ch===curCh);if(fi>=0){curQi=fi;renderQ()}}
+
+function renderQ(){
+  const q=QS[curQi];
+  const pct=(curQi/QS.length*100).toFixed(1);
+  document.getElementById('pf').style.width=pct+'%';
+  document.getElementById('pch').textContent=CHAPTERS[q.ch].name;
+  document.getElementById('pnum').textContent=(curQi+1)+' / '+QS.length;
+  document.getElementById('qt').textContent=q.text;
+  const ol=document.getElementById('ol');
+  ol.innerHTML='';
+  q.opts.forEach((o,i)=>{
+    const saved=ans[curQi+'_'+i]||1;
+    ol.innerHTML+=`<div class="ocard" id="oc${i}">
+      <div class="olabel">${o.l}</div>
+      <div class="slbls"><span>${o.lo}</span><span>${o.hi}</span></div>
+      <div class="srow">
+        <input class="sr" type="range" min="1" max="5" step="1" value="${saved}" style="--v:${(saved-1)/4*100}%" 
+          oninput="updSlider(this,${i})" id="sl${i}">
+        <span class="sval" id="sv${i}">${SL[saved-1]}</span>
+      </div>
+    </div>`;
+  });
+  show('qscr');
+}
+
+function updSlider(el,i){
+  const v=parseInt(el.value);
+  el.style.setProperty('--v',((v-1)/4*100)+'%');
+  document.getElementById('sv'+i).textContent=SL[v-1];
+  ans[curQi+'_'+i]=v;
+}
+
+function nextQ(){
+  // save current
+  const q=QS[curQi];
+  q.opts.forEach((o,i)=>{
+    const v=parseInt(document.getElementById('sl'+i)?.value||3);
+    ans[curQi+'_'+i]=v;
+    scores[o.dim]+=(v-3)*o.dir;
+  });
+  const ni=curQi+1;
+  if(ni>=QS.length){showLoading();return}
+  if(QS[ni].ch!==q.ch){curQi=ni;showNextChTrans()}
+  else{curQi=ni;renderQ()}
+}
+function showNextChTrans(){curCh=QS[curQi].ch;const ch=CHAPTERS[curCh];document.getElementById('ci').textContent=ch.icon;document.getElementById('cn').textContent=ch.name;document.getElementById('cd').textContent=ch.desc;show('cscr')}
+
+function showLoading(){
+  show('lscr');
+  const msgs=['星图正在浮现……','解析你的情绪纹路……','寻找你的星象名字……','就快好了……'];
+  let i=0;const el=document.getElementById('lmsg');
+  const iv=setInterval(()=>{el.textContent=msgs[i++%msgs.length]},800);
+  setTimeout(()=>{clearInterval(iv);computeResult()},3200);
+}
+
+function computeResult(){
+  const E=scores.EI>=0?'E':'I';
+  const N=scores.NS>=0?'N':'S';
+  const F=scores.FT>=0?'F':'T';
+  const P=scores.PJ>=0?'P':'J';
+  const code=E+N+F+P;
+  curR=TYPES[code]||TYPES['INFP'];
+  showResult();
+}
+
+function showResult(){
+  document.getElementById('rn').textContent=curR.name;
+  document.getElementById('rt').textContent=curR.tag;
+  document.getElementById('rc').textContent=curR.code;
+  document.getElementById('re').textContent=curR.emo;
+  document.getElementById('rb').textContent=curR.bnd;
+  document.getElementById('rd').textContent=curR.drv;
+  document.getElementById('rl').textContent=curR.letter;
+  // relations
+  document.getElementById('rrels').innerHTML=curR.rels.map(r=>`<div class="rcard"><div class="rctype">${r.t}星象</div><div class="rcname sf">${r.n}</div></div>`).join('');
+  // envs
+  document.getElementById('renvs').innerHTML=curR.envs.map(e=>`<div class="etag">${e}</div>`).join('');
+  // dim bars
+  const dimData=[
+    {lbl:['外向E','内敛I'],key:'EI',score:scores.EI},
+    {lbl:['直觉N','具象S'],key:'NS',score:scores.NS},
+    {lbl:['情感F','思维T'],key:'FT',score:scores.FT},
+    {lbl:['开放P','秩序J'],key:'PJ',score:scores.PJ},
+  ];
+  const maxS=Math.max(...dimData.map(d=>Math.abs(d.score)),1);
+  document.getElementById('dbars').innerHTML=dimData.map(d=>{
+    const pct=Math.min(Math.abs(d.score)/maxS,1);
+    const isPos=d.score>=0;
+    const fillW=(pct*40).toFixed(1)+'%';
+    const fillL=isPos?'50%':(50-pct*40).toFixed(1)+'%';
+    const label=isPos?d.lbl[0]:d.lbl[1];
+    const pctShow=Math.round(50+d.score/maxS*50);
+    return `<div class="dimbar-row">
+      <span class="dimleft">${d.lbl[0]}</span>
+      <div class="dimtrack">
+        <div class="dimtick"></div>
+        <div class="dimfill" style="width:${fillW};left:${fillL};background:${curR.c2}88"></div>
+      </div>
+      <span class="dimright">${d.lbl[1]}</span>
+    </div>
+    <div style="text-align:center;font-size:9px;color:${curR.c2}88;margin-bottom:10px;letter-spacing:1px">${label} ${pctShow}%</div>`;
+  }).join('');
+
+  drawTotem();
+  show('rscr');
+  setTimeout(()=>document.querySelectorAll('.rv').forEach((el,i)=>setTimeout(()=>el.classList.add('show'),i*180)),100);
+}
+
+function drawTotem(){
+  const c=document.getElementById('tc'),ctx=c.getContext('2d');
+  const cx=95,cy=95,r=88;
+  const col=curR.c2;
+  function hexToRgb(h){const r=parseInt(h.slice(1,3),16),g=parseInt(h.slice(3,5),16),b=parseInt(h.slice(5,7),16);return`${r},${g},${b}`}
+  const rgb=hexToRgb(col);
+  const pts=[];
+  const N=6+Object.values(TYPES).indexOf(curR)%4;
+  for(let i=0;i<N;i++)pts.push({a:i/N*Math.PI*2-Math.PI/2,r:60+Math.sin(i*2.3)*18});
+  const particles=Array.from({length:30},()=>({a:Math.random()*Math.PI*2,r:Math.random()*80+8,spd:Math.random()*.004+.001,sz:Math.random()*1.4+.3,o:Math.random()}));
+  function frame(){
+    ctx.clearRect(0,0,190,190);
+    const g=ctx.createRadialGradient(cx,cy,8,cx,cy,r);
+    g.addColorStop(0,`rgba(${rgb},.18)`);g.addColorStop(1,'rgba(7,9,26,0)');
+    ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.fillStyle=g;ctx.fill();
+    // polygon
+    ctx.beginPath();
+    pts.forEach((p,i)=>{const x=cx+Math.cos(p.a)*p.r,y=cy+Math.sin(p.a)*p.r;i===0?ctx.moveTo(x,y):ctx.lineTo(x,y)});
+    ctx.closePath();ctx.strokeStyle=`rgba(${rgb},.6)`;ctx.lineWidth=1;ctx.stroke();
+    ctx.fillStyle=`rgba(${rgb},.08)`;ctx.fill();
+    // inner rings
+    for(let rr=20;rr<=70;rr+=20){ctx.beginPath();ctx.arc(cx,cy,rr,0,Math.PI*2);ctx.strokeStyle=`rgba(${rgb},.1)`;ctx.lineWidth=0.5;ctx.stroke()}
+    // spokes
+    pts.forEach(p=>{ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+Math.cos(p.a)*p.r,cy+Math.sin(p.a)*p.r);ctx.strokeStyle=`rgba(${rgb},.15)`;ctx.lineWidth=0.5;ctx.stroke()});
+    // center
+    ctx.beginPath();ctx.arc(cx,cy,5,0,Math.PI*2);ctx.fillStyle=col;ctx.fill();
+    ctx.beginPath();ctx.arc(cx,cy,12,0,Math.PI*2);ctx.strokeStyle=`rgba(${rgb},.4)`;ctx.lineWidth=1;ctx.stroke();
+    // particles
+    particles.forEach(p=>{p.a+=p.spd;p.o=.2+Math.sin(p.a*4)*.25;ctx.beginPath();ctx.arc(cx+Math.cos(p.a)*p.r,cy+Math.sin(p.a)*p.r,p.sz,0,Math.PI*2);ctx.fillStyle=`rgba(200,210,255,${p.o})`;ctx.fill()});
+    requestAnimationFrame(frame);
+  }
+  frame();
+}
+
+initStars();
+</script>
